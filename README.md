@@ -12,8 +12,8 @@
 
 **Лабораторные работы:**
 
-- [Лабораторная работа №1](Lab1/) - материалы и исходный код первой лабораторной работы.
-- [Лабораторная работа №2](Lab2/) - материалы и исходный код второй лабораторной работы.
+- [Лабораторная работа №1](lab-1/) - материалы и исходный код первой лабораторной работы.
+- [Лабораторная работа №2](lab-2/) - материалы и исходный код второй лабораторной работы.
 
 ### Используемые технологии
 
@@ -35,8 +35,8 @@ This repository contains laboratory assignments completed as part of the Web Pro
 
 **Laboratory assignments:**
 
-- [Laboratory Work №1](Lab1/) - source code and materials for the first laboratory assignment.
-- [Laboratory Work №2](Lab2/) - source code and materials for the second laboratory assignment.
+- [Laboratory Work №1](lab-1/) - source code and materials for the first laboratory assignment.
+- [Laboratory Work №2](lab-2/) - source code and materials for the second laboratory assignment.
 
 ### Technologies
 
