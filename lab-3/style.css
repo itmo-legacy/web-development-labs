@@ -1,0 +1,44 @@
+header {
+    width: min(90vw, 400px);
+    margin: 25px auto 15px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+header p {
+    flex: 1;
+    margin: 0;
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #bbada0;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+}
+.ScoreLike {
+    font-size: 22px;
+    font-weight: 700;
+}
+main {
+    display: flex;
+    justify-content: center;
+}
+#game-board {
+    width: min(90vw, 400px);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+    padding: 10px;
+    background-color: #bbada0;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+.cell {
+    background-color: #cdc1b4;
+    border-radius: 6px;
+}

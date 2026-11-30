@@ -7,13 +7,17 @@
 ## Русский
 
 Репозиторий содержит лабораторные работы, выполненные в рамках дисциплины Веб-программирование.
+Для удобного просмотра предлагается перейти по ссылке в About на главную страницу и с неё переключаться на работы.
 
 ### Содержание репозитория
 
 **Лабораторные работы:**
 
-- [Лабораторная работа №1](lab-1/) - материалы и исходный код первой лабораторной работы.
-- [Лабораторная работа №2](lab-2/) - материалы и исходный код второй лабораторной работы.
+В каждой папке находятся соответствующие названию файлы с кодом и дополнительно файл с требованиями.
+
+- [Лабораторная работа №1](lab-1/)
+- [Лабораторная работа №2](lab-2/)
+- [Лабораторная работа №3](lab-3/)
 
 ### Используемые технологии
 
@@ -37,6 +41,7 @@ This repository contains laboratory assignments completed as part of the Web Pro
 
 - [Laboratory Work №1](lab-1/) - source code and materials for the first laboratory assignment.
 - [Laboratory Work №2](lab-2/) - source code and materials for the second laboratory assignment.
+- [Laboratory Work №3](lab-3/) - source code and materials for the third laboratory assignment.
 
 ### Technologies
 
