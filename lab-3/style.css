@@ -29,16 +29,41 @@ main {
 #game-board {
     width: min(90vw, 400px);
     aspect-ratio: 1 / 1;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-    gap: 10px;
+    position: relative;
     padding: 10px;
     background-color: #bbada0;
     border-radius: 10px;
     box-sizing: border-box;
 }
+#grid-background,
+#tiles-layer {
+    position: absolute;
+    inset: 10px;
+}
+#grid-background {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+}
 .cell {
     background-color: #cdc1b4;
     border-radius: 6px;
+}
+#tiles-layer {
+    pointer-events: none;
+}
+.tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eee4da;
+    color: #776e65;
+    font-size: 32px;
+    font-weight: bold;
+    border-radius: 6px;
+    transition: transform 180ms ease-in-out;
 }
