@@ -1,3 +1,40 @@
+// 0. LocalStorage
+// Records
+function saveRecords() {
+    localStorage.setItem("records", JSON.stringify(records));
+}
+function loadRecords() {
+    const saved_records = localStorage.getItem("records");
+    if (saved_records === null) { return; }
+        const parsed_records = JSON.parse(saved_records);
+
+    if (Array.isArray(parsed_records)) {
+        records = parsed_records.filter(value => Number.isFinite(value) && value >= 0);
+    }    
+}
+
+// Board
+function saveGame() {
+    localStorage.setItem("game_board", JSON.stringify(board));
+    localStorage.setItem("game_score", String(score));
+}
+function loadGame() {
+    const saved_board = localStorage.getItem("game_board");
+    if (saved_board === null) { return false; }
+    const loaded_board = JSON.parse(saved_board);
+
+    if (!Array.isArray(loaded_board) ||
+        loaded_board.length !== SIZE ||
+        loaded_board.some(row => !Array.isArray(row) || row.length !== SIZE)) {
+        return false;
+    }
+    board = loaded_board;
+    const saved_score = Number(localStorage.getItem("game_score"));
+    score = Number.isFinite(saved_score) && saved_score >= 0 ? saved_score : 0;
+    return true;
+}
+
+
 // 1. Generate 4x4 field
 
 // 1.1 Create background
@@ -22,7 +59,7 @@ for (let i = 0; i < SIZE; i++) { board.push(Array(SIZE).fill(0)); }
 // 1.3 Tiles functions
 const GAP = 10;
 // Move tile
-function set_tile_position(tile, row, col) {
+function setTilePosition(tile, row, col) {
     const cell_size = (tiles_layer.clientWidth - GAP * (SIZE - 1)) / SIZE;
     const x = col * (cell_size + GAP);
     const y = row * (cell_size + GAP);
@@ -31,7 +68,7 @@ function set_tile_position(tile, row, col) {
 }
 
 // Recreate tiles
-function render_board() {
+function renderBoard() {
     tiles_layer.replaceChildren();
     for (let row = 0; row < SIZE; row++) {
         for (let col = 0; col < SIZE; col++) {
@@ -42,24 +79,25 @@ function render_board() {
             tile.dataset.row = row;
             tile.dataset.col = col;
             tile.dataset.value = board[row][col];
-            set_tile_position(tile, row, col);
+            setTilePosition(tile, row, col);
             tiles_layer.append(tile);
         }
     }
 }
 
 // Move tiles 
-function update_tile_positions() {
+function updateTilePositions() {
     const tiles = tiles_layer.querySelectorAll(".tile");
-    tiles.forEach(tile => { set_tile_position(tile, Number(tile.dataset.row), Number(tile.dataset.col)); });
+    tiles.forEach(tile => { setTilePosition(tile, Number(tile.dataset.row), Number(tile.dataset.col)); });
 }
 
 let is_animating = false;
+let is_game_over = false;
 
 
 
 // 2. Generate a new tile in a random empty cell
-function spawn_tile() {
+function spawnTile() {
     const empty_cells = [];
     for (let row = 0; row < SIZE; row++) {
         for (let col = 0; col < SIZE; col++) {
@@ -78,7 +116,7 @@ function spawn_tile() {
 
 
 // 3. Line handler
-function process_line(coords) {
+function processLine(coords) {
     const tiles = coords.map( ([row, col]) => ({ value: board[row][col], from: [[row, col]] }) ).filter(tile => tile.value !== 0);
     const result = [];
 
@@ -99,8 +137,13 @@ function process_line(coords) {
 
 
 
-// 4. Move
-function move_board(direction) {
+// 4. Move and stats
+const score_element = document.querySelector("#score");
+const best_score_element = document.querySelector("#best-score");
+let records = [];
+let score = 0;
+
+function moveBoard(direction) {
     const new_board = [];
     for (let i = 0; i < SIZE; i++) { new_board.push(Array(SIZE).fill(0)); }
     const movements = [];
@@ -133,10 +176,14 @@ function move_board(direction) {
         }
 
         // Handle the lines
-        const result = process_line(coords);
+        const result = processLine(coords);
         result.forEach((tile, index) => {
             const [row, col] = coords[index];
             new_board[row][col] = tile.value;
+
+            if (tile.from.length > 1) {
+                score += tile.value;
+            }
 
             if (tile.value !== 0) {
                 movements.push({
@@ -152,7 +199,11 @@ function move_board(direction) {
         row.some((value, c) => value !== board[r][c])
     );
 
-    if (!board_changed) { return; }
+    if (!board_changed) {
+        if (isLose()) { finishGame(); }
+        return;
+    }
+    score_element.textContent = score;
 
     is_animating = true;
     board = new_board;
@@ -164,31 +215,92 @@ function move_board(direction) {
             );
 
             if (tile) {
-                set_tile_position(tile, movement.to[0], movement.to[1]);
+                setTilePosition(tile, movement.to[0], movement.to[1]);
             }
         });
     });
 
     setTimeout(() => {
-        spawn_tile();
-        render_board();
+        spawnTile();
+        renderBoard();
+        saveGame();
         is_animating = false;
+        if (is_game_over) { return; }
     }, 200);
 }
 
 
 
-// 5. Stats and start
-const score_element = document.querySelector("#score");
-const best_score_element = document.querySelector("#best-score");
-let score = 0;
+// 5. Lose
+const game_over_screen = document.querySelector("#game-over");
+const restart_button = document.querySelector("#restart-button");
+
+function isLose() {
+    for (let row = 0; row < SIZE; row++) {
+        for (let col = 0; col < SIZE; col++) {
+            if (board[row][col] === 0)
+            { return false; }
+            if (row + 1 < SIZE && board[row][col] === board[row + 1][col] ||
+                col + 1 < SIZE && board[row][col] === board[row][col + 1])
+            { return false; }
+        }
+    }
+    return true;
+}
+function updateBestScore() {
+    const best_score = records.length > 0 ? Math.max(...records) : 0;
+    best_score_element.textContent = best_score;
+}
+function finishGame() {
+    if (is_game_over) { return; }
+    is_game_over = true;
+    localStorage.setItem("game_over", "true");
+    records.push(score);
+    saveRecords();
+    updateBestScore();
+    showGameOver();
+}
+function showGameOver() {
+    game_over_screen.hidden = false;
+}
+function newGame() {
+    board = [];
+    for (let i = 0; i < SIZE; i++) {board.push(Array(SIZE).fill(0));}
+    score = 0;
+    score_element.textContent = score;
+    is_animating = false;
+    game_over_screen.hidden = true;
+    localStorage.removeItem("game_over");
+    for (let i = 0; i < Math.floor(Math.random() * 4) + 1; i++) {
+        spawnTile();
+    }
+    renderBoard();
+    saveGame();
+}
+restart_button.addEventListener("click", newGame);
+
+
+
+// 6. Start
+loadRecords();
+updateBestScore();
 
 // 1-3 Random tiles
-for(let i = 0; i < Math.floor(Math.random() * 4) + 1; i++){
-    spawn_tile();
+if(!loadGame()){
+    newGame();
+} else {
+    score_element.textContent = score;
+    renderBoard();
+    if (localStorage.getItem("game_over") === "true") {
+        is_game_over = true;
+        showGameOver();
+    } else if (isLose()) { finishGame(); }
 }
-render_board();
-window.addEventListener("resize", () => { if (is_animating) { return; } update_tile_positions; });
+
+if (isLose()) { finishGame(); }
+score_element.textContent = score;
+renderBoard();
+window.addEventListener("resize", () => { if (is_animating) { return; } updateTilePositions(); });
 
 // Arrows
 document.addEventListener("keydown", function(event) {
@@ -202,5 +314,5 @@ document.addEventListener("keydown", function(event) {
     if (!arrows.includes(event.key)) { return; }
     event.preventDefault();    
     if (is_animating) { return; }
-    move_board(event.key);
+    moveBoard(event.key);
 });
