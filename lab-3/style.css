@@ -18,6 +18,13 @@ header p {
     font-size: 16px;
     font-weight: 600;
 }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #faf8ef;
+    color: #776e65;
+    font-family: Arial, Helvetica, sans-serif;
+}
 .ScoreLike {
     font-size: 22px;
     font-weight: 700;
@@ -66,4 +73,48 @@ main {
     font-weight: bold;
     border-radius: 6px;
     transition: transform 180ms ease-in-out;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
+    user-select: none;
+}
+.tile[data-value="2"] {
+    background-color: #eee4da;
+    color: #776e65;
+}
+.tile[data-value="4"] {
+    background-color: #ede0c8;
+    color: #776e65;
+}
+.tile[data-value="8"] {
+    background-color: #f2b179;
+    color: #ffffff;
+}
+.tile[data-value="16"] {
+    background-color: #f59563;
+    color: #ffffff;
+}
+.tile[data-value="32"] {
+    background-color: #f67c5f;
+    color: #ffffff;
+}
+.tile[data-value="64"] {
+    background-color: #f65e3b;
+    color: #ffffff;
+}
+.tile[data-value="128"] {
+    background-color: #edcf72;
+    color: #ffffff;
+}
+.tile[data-value="256"] {
+    background-color: #edcc61;
+    color: #ffffff;
+}
+.tile[data-value="512"] {
+    background-color: #edc850;
+    color: #ffffff;
+}
+.tile[data-value="1024"],
+.tile[data-value="2048"] {
+    background-color: #edc22e;
+    color: #ffffff;
 }
