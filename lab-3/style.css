@@ -147,3 +147,86 @@ main {
 .game-over button:hover {
     background-color: #776452;
 }
+#game-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px auto;
+}
+#game-actions button,
+#leaderboard-dialog button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #8f7a66;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+#game-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+#leaderboard-dialog {
+    min-width: min(280px, 75vw);
+    padding: 24px;
+    border: none;
+    border-radius: 10px;
+    background-color: #faf8ef;
+    color: #776e65;
+}
+#leaderboard-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+}
+#leaderboard-dialog table {
+    width: 100%;
+    margin-bottom: 18px;
+    border-collapse: collapse;
+}
+#leaderboard-dialog th,
+#leaderboard-dialog td {
+    padding: 9px;
+    text-align: center;
+    border-bottom: 1px solid #bbada0;
+}
+#mobile-controls {
+    display: none;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 56px);
+    justify-content: center;
+    gap: 8px;
+    margin: 16px auto;
+}
+#mobile-controls button {
+    border: none;
+    border-radius: 8px;
+    background-color: #bbada0;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+#mobile-controls button[data-direction="ArrowUp"] {
+    grid-column: 2;
+    grid-row: 1;
+}
+#mobile-controls button[data-direction="ArrowLeft"] {
+    grid-column: 1;
+    grid-row: 2;
+}
+#mobile-controls button[data-direction="ArrowDown"] {
+    grid-column: 2;
+    grid-row: 2;
+}
+#mobile-controls button[data-direction="ArrowRight"] {
+    grid-column: 3;
+    grid-row: 2;
+}
+@media (max-width: 600px) {
+    #mobile-controls {
+        display: grid;
+    }
+}

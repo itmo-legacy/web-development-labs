@@ -25,6 +25,30 @@
         </div>
     </main>
 
+    <div id="game-actions">
+        <button id="undo-button" type="button" disabled>Отменить ход</button>
+        <button id="leaderboard-button" type="button">Таблица рекордов</button>
+    </div>
+    <div id="mobile-controls">
+        <button data-direction="ArrowUp" type="button" aria-label="Вверх">↑</button>
+        <button data-direction="ArrowLeft" type="button" aria-label="Влево">←</button>
+        <button data-direction="ArrowDown" type="button" aria-label="Вниз">↓</button>
+        <button data-direction="ArrowRight" type="button" aria-label="Вправо">→</button>
+    </div>
+    <dialog id="leaderboard-dialog">
+        <h2>Таблица рекордов</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Место</th>
+                    <th>Очки</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+        <button id="close-leaderboard-button" type="button">Закрыть</button>
+    </dialog>
+
     <script src="script.js"></script>
 </body>
 </html>

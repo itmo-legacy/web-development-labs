@@ -17,6 +17,7 @@ function loadRecords() {
 function saveGame() {
     localStorage.setItem("game_board", JSON.stringify(board));
     localStorage.setItem("game_score", String(score));
+    localStorage.setItem("game_history", JSON.stringify(history));
 }
 function loadGame() {
     const saved_board = localStorage.getItem("game_board");
@@ -31,12 +32,15 @@ function loadGame() {
     board = loaded_board;
     const saved_score = Number(localStorage.getItem("game_score"));
     score = Number.isFinite(saved_score) && saved_score >= 0 ? saved_score : 0;
+
+    const saved_history = localStorage.getItem("game_history");
+    if (saved_history !== null) { history = JSON.parse(saved_history); }
     return true;
 }
 
 
 // 1. Generate 4x4 field
-
+let history = [];
 // 1.1 Create background
 // While hanging SIZE var you also should change grid in CSS in repeat(4, 1fr)
 const SIZE = 4;
@@ -147,6 +151,7 @@ function moveBoard(direction) {
     const new_board = [];
     for (let i = 0; i < SIZE; i++) { new_board.push(Array(SIZE).fill(0)); }
     const movements = [];
+    let score_gain = 0;
 
     // Create lines for line handler
     for (let line = 0; line < SIZE; line++) {
@@ -182,7 +187,7 @@ function moveBoard(direction) {
             new_board[row][col] = tile.value;
 
             if (tile.from.length > 1) {
-                score += tile.value;
+                score_gain += tile.value;
             }
 
             if (tile.value !== 0) {
@@ -203,10 +208,13 @@ function moveBoard(direction) {
         if (isLose()) { finishGame(); }
         return;
     }
+    history.push({board: board.map(row => [...row]), score: score});
+    score += score_gain;
     score_element.textContent = score;
 
     is_animating = true;
     board = new_board;
+    updateUndoButton();
 
     movements.forEach(movement => {
         movement.from.forEach(([from_row, from_col]) => {
@@ -226,6 +234,7 @@ function moveBoard(direction) {
         saveGame();
         is_animating = false;
         if (is_game_over) { return; }
+        updateUndoButton();
     }, 200);
 }
 
@@ -265,6 +274,9 @@ function showGameOver() {
 }
 function newGame() {
     board = [];
+    history = [];
+    is_game_over = false;
+    updateUndoButton();
     for (let i = 0; i < SIZE; i++) {board.push(Array(SIZE).fill(0));}
     score = 0;
     score_element.textContent = score;
@@ -278,6 +290,35 @@ function newGame() {
     saveGame();
 }
 restart_button.addEventListener("click", newGame);
+const undo_button = document.querySelector("#undo-button");
+function undoMove() {
+    if (is_animating || history.length === 0) { return; }
+    const previous_state = history.pop();
+    if (is_game_over) {
+        if (records.length > 0 && records[records.length - 1] === score) {
+            records.pop();
+            saveRecords();
+            updateBestScore();
+        }
+        is_game_over = false;
+        game_over_screen.hidden = true;
+        localStorage.removeItem("game_over");
+    }
+    board = previous_state.board.map(row => [...row]);
+    score = previous_state.score;
+    score_element.textContent = score;
+    renderBoard();
+    saveGame();
+    updateUndoButton();
+}
+function updateUndoButton() {
+    undo_button.disabled = history.length === 0 || is_animating;
+}
+undo_button.addEventListener("click", undoMove);
+function handleMove(direction) {
+    if (is_animating || is_game_over) { return; }
+    moveBoard(direction);
+}
 
 
 
@@ -296,6 +337,7 @@ if(!loadGame()){
         showGameOver();
     } else if (isLose()) { finishGame(); }
 }
+updateUndoButton();
 
 if (isLose()) { finishGame(); }
 score_element.textContent = score;
@@ -313,6 +355,52 @@ document.addEventListener("keydown", function(event) {
     ];
     if (!arrows.includes(event.key)) { return; }
     event.preventDefault();    
-    if (is_animating) { return; }
-    moveBoard(event.key);
+    handleMove(event.key);
+});
+
+
+
+// 7. Records 2.0
+const leaderboard_button = document.querySelector("#leaderboard-button");
+const leaderboard_dialog = document.querySelector("#leaderboard-dialog");
+const leaderboard_body = document.querySelector("#leaderboard-body");
+const close_leaderboard_button = document.querySelector("#close-leaderboard-button");
+function renderLeaderboard() {
+    leaderboard_body.replaceChildren();
+    const top_records = [...records].sort((a, b) => b - a).slice(0, 10);
+    if (top_records.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 2;
+        cell.textContent = "Пусто";
+        row.append(cell);
+        leaderboard_body.append(row);
+        return;
+    }
+    top_records.forEach((record, index) => {
+        const row = document.createElement("tr");
+        const place_cell = document.createElement("td");
+        const score_cell = document.createElement("td");
+        place_cell.textContent = index + 1;
+        score_cell.textContent = record;
+        row.append(place_cell, score_cell);
+        leaderboard_body.append(row);
+    });
+}
+leaderboard_button.addEventListener("click", () => {
+    renderLeaderboard();
+    leaderboard_dialog.showModal();
+});
+close_leaderboard_button.addEventListener("click", () => {
+    leaderboard_dialog.close();
+});
+
+
+
+// 8. TELEPHONE
+const mobile_controls = document.querySelector("#mobile-controls");
+mobile_controls.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+        handleMove(button.dataset.direction);
+    });
 });
