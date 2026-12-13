@@ -18,6 +18,7 @@
 - [Лабораторная работа №1](lab-1/)
 - [Лабораторная работа №2](lab-2/)
 - [Лабораторная работа №3](lab-3/)
+- [Лабораторная работа №4](lab-4/)
 
 ### Используемые технологии
 
@@ -34,14 +35,18 @@
 ## English
 
 This repository contains laboratory assignments completed as part of the Web Programming course.
+For convenient viewing, you can follow the link in the About section to the main page and switch between the assignments from there.
 
 ### Repository Contents
 
 **Laboratory assignments:**
 
-- [Laboratory Work №1](lab-1/) - source code and materials for the first laboratory assignment.
-- [Laboratory Work №2](lab-2/) - source code and materials for the second laboratory assignment.
-- [Laboratory Work №3](lab-3/) - source code and materials for the third laboratory assignment.
+Each folder contains code files matching its name, as well as an additional file with the requirements.
+
+- [Laboratory Work №1](lab-1/)
+- [Laboratory Work №2](lab-2/)
+- [Laboratory Work №3](lab-3/)
+- [Laboratory Work №4](lab-4/)
 
 ### Technologies
 
