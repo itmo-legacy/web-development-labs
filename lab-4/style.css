@@ -1,0 +1,137 @@
+* {
+    box-sizing: border-box;
+}
+body {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    font-family: Arial, sans-serif;
+    color: #263449;
+    background: #f2f5fa;
+}
+h2 {
+    margin-top: 25px;
+    margin-bottom: 18px;
+    font-size: 24px;
+}
+#cityInput {
+    width: 100%;
+    max-width: 450px;
+    padding: 11px 14px;
+    font-size: 15px;
+    border: 1px solid #ccd5e0;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+}
+#cityInput:focus {
+    border-color: #4385e8;
+    box-shadow: 0 0 0 3px #4385e822;
+}
+#suggestions {
+    max-width: 450px;
+    padding: 0;
+    margin: 8px 0 15px;
+    list-style: none;
+}
+#suggestions li {
+    margin-bottom: 5px;
+}
+#suggestions button {
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    color: #263449;
+    background: white;
+    border: 1px solid #e0e6ee;
+    border-radius: 7px;
+    cursor: pointer;
+}
+#suggestions button:hover {
+    background: #eaf1fd;
+    border-color: #4385e8;
+}
+button {
+    font-size: 14px;
+    transition: 0.2s;
+}
+#addCityButton,
+#refreshButton {
+    padding: 10px 16px;
+    margin: 5px 5px 10px 0;
+    color: white;
+    background: #4385e8;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+#addCityButton:hover,
+#refreshButton:hover {
+    background: #2869cd;
+}
+#error {
+    color: #d33d48;
+    font-size: 14px;
+    margin: 8px 0;
+}
+#error:empty {
+    display: none;
+}
+#citiesList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    padding: 0;
+    list-style: none;
+}
+#citiesList > li {
+    min-width: 0;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #2634490a;
+}
+#citiesList h3 {
+    margin: 0 0 15px;
+    font-size: 19px;
+    color: #263f60;
+}
+#citiesList > li > p {
+    margin: 10px 0;
+    font-size: 15px;
+    color: #52647a;
+}
+#citiesList ul {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 0;
+    margin-top: 15px;
+    list-style: none;
+}
+#citiesList ul li {
+    padding: 9px 11px;
+    font-size: 13px;
+    color: #52647a;
+    background: #f3f6fb;
+    border-radius: 7px;
+}
+@media (max-width: 600px) {
+    body {
+        padding: 18px 12px;
+    }
+    h2 {
+        font-size: 21px;
+    }
+    #citiesList {
+        grid-template-columns: 1fr;
+    }
+    #citiesList > li {
+        padding: 16px;
+    }
+    #addCityButton,
+    #refreshButton {
+        padding: 11px 13px;
+    }
+}
