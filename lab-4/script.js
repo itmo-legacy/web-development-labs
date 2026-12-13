@@ -1,5 +1,48 @@
-// 0. Сurrent location
-// 0.1 Get location
+// 0. LocalStorage
+function saveCities() {
+    const data = cities.map(city => ({
+        name: city.name,
+        country: city.country,
+        latitude: city.latitude,
+        longitude: city.longitude,
+        timezone: city.timezone,
+        isCurrentLocation: city.isCurrentLocation
+    }));
+    localStorage.setItem("weatherCities", JSON.stringify(data));
+}
+function restoreCities() {
+    const saved = localStorage.getItem("weatherCities");
+    if (!saved) return false;
+    try {
+        const data = JSON.parse(saved);
+
+        if (!Array.isArray(data) || data.length === 0) { return false; }
+        cities = data.map(city => ({
+            ...city,
+            weather: null,
+            loading: false,
+            weatherError: null,
+            locationLoading: false,
+            locationError: null
+        }));
+        renderCities();
+
+        const currentCity = cities.find(city => city.isCurrentLocation);
+        cities.filter(city => !city.isCurrentLocation).forEach(city => loadWeather(city));
+        if (currentCity) { getCurrentLocation(); }
+        return true;
+
+    } catch (err) {
+        console.error("Ошибка восстановления:", err);
+        localStorage.removeItem("weatherCities");
+        return false;
+    }
+}
+
+
+
+// 1. Сurrent location
+// 1.1 Get location
 function getCurrentLocation() {
     if (!navigator.geolocation) {
         error.textContent = "Браузер не поддерживает геолокацию. Введите город вручную.";
@@ -7,19 +50,37 @@ function getCurrentLocation() {
     }
     navigator.geolocation.getCurrentPosition(
         position => {
-            const city = addCity({
-                name: "Текущее местоположение",
-                country: "",
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                timezone: "auto",
-                isCurrentLocation: true,
-                locationLoading: true,
-                locationName: ""
-            });
-            if (city) { getLocationName(city); }
+            const { latitude, longitude } = position.coords;
+            let city = cities.find(city => city.isCurrentLocation);
+            if (city) {
+                city.latitude = position.coords.latitude;
+                city.longitude = position.coords.longitude;
+                city.timezone = "auto";
+            } else {
+                city = {
+                    name: "",
+                    country: "",
+                    latitude,
+                    longitude,
+                    timezone: "auto",
+                    isCurrentLocation: true,
+                };
+                cities.push(city);
+            }
+            city.locationLoading = true;
+            city.locationError = null;
+            saveCities();
+            renderCities();
+            loadWeather(city);
+            getLocationName(city);
         },
         geoError => {
+            const city = cities.find(city => city.isCurrentLocation);
+            if (city) {
+                error.textContent = "Не удалось обновить местоположение. Используем последние координаты.";
+                loadWeather(city);
+                return;
+            }
             switch (geoError.code) {
                 case 1:
                     error.textContent = "Доступ к геолокации отклонён. Введите город вручную.";
@@ -37,9 +98,8 @@ function getCurrentLocation() {
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 }
     );
 }
-getCurrentLocation();
 
-// 0.2 Current location name
+// 1.2 Current location name
 async function getLocationName(city) {
     const params = new URLSearchParams({
         lat: city.latitude,
@@ -62,22 +122,22 @@ async function getLocationName(city) {
             address.municipality ||
             address.hamlet;
 
-        city.locationName = [
-            locality,
-            address.country
-        ].filter(Boolean).join(", ") || "Населённый пункт не определён";
+        city.name = locality || "Неизвестный населённый пункт";
+        city.country = address.country || "";
+        city.locationError = null;
     } catch (err) {
-        city.locationName = "Не удалось определить город";
+        city.locationError = "Не удалось определить город";
         console.error(err);
     } finally {
         city.locationLoading = false;
+        saveCities();
         renderCities();
     }
 }
 
 
 
-// 1. Search
+// 2. Search
 const input = document.getElementById("cityInput");
 const suggestions = document.getElementById("suggestions");
 const error = document.getElementById("error");
@@ -89,7 +149,7 @@ let cities = [];
 let timer;
 let controller;
 
-// 1.1 Input city
+// 2.1 Input city
 input.addEventListener("input", () => {
     clearTimeout(timer);
     controller?.abort();
@@ -104,7 +164,7 @@ input.addEventListener("input", () => {
     timer = setTimeout(() => searchCities(query), 300);
 });
 
-// 1.2 Find cities
+// 2.2 Find cities
 async function searchCities(query) {
     controller = new AbortController();
     const params = new URLSearchParams({ name: query, count: 5, language: "ru" });
@@ -116,18 +176,18 @@ async function searchCities(query) {
 
         const data = await response.json();
 
-        const validCities = (data.results || []).filter(city =>
+        const valid_cities = (data.results || []).filter(city =>
             city.name &&
             (city.country || city.country_code) &&
             Number.isFinite(city.latitude) &&
             Number.isFinite(city.longitude)
         );
-        if (validCities.length === 0) {
+        if (valid_cities.length === 0) {
             error.textContent = "Город не найден";
             return;
         }
 
-        validCities.forEach(city => {
+        valid_cities.forEach(city => {
             const country = city.country || city.country_code;
             const region = [city.admin1, city.admin2].filter(Boolean).join(", ");
             const li = document.createElement("li");
@@ -148,14 +208,15 @@ async function searchCities(query) {
     }
 }
 
-// 1.3 Choose city
+// 2.3 Choose city
 function selectCity(city) {
     selectedCity = {
         name: city.name,
         country: city.country,
         latitude: city.latitude,
         longitude: city.longitude,
-        timezone: city.timezone
+        timezone: city.timezone,
+        isCurrentLocation: false
     };
 
     input.value = `${city.name}, ${city.country}`;
@@ -163,7 +224,7 @@ function selectCity(city) {
     error.textContent = "";
 }
 
-// 1.4 Add city
+// 2.4 Add city
 function addCity(city) {
     if (!city) {
         error.textContent = "Сначала выберите город из списка";
@@ -171,6 +232,7 @@ function addCity(city) {
     }
 
     const exists = cities.some(item =>
+        !item.isCurrentLocation &&
         item.latitude === city.latitude &&
         item.longitude === city.longitude
     );
@@ -180,35 +242,38 @@ function addCity(city) {
         return;
     }
 
-    const newCity = {...city, weather: null, loading: true, weatherError: null};
-    cities.push(newCity);
+    const new_city = {...city, weather: null, loading: true, weatherError: null};
+    cities.push(new_city);
+    saveCities();
 
     input.value = "";
     selectedCity = null;
     suggestions.replaceChildren();
     error.textContent = "";
 
-    loadWeather(newCity);
-    return newCity;
+    loadWeather(new_city);
+    return new_city;
 }
 
 add_button.addEventListener("click", () => addCity(selectedCity));
 
 
 
-// 2. Cities
-// 2.1 Cities list 
+// 3. Cities
+// 3.1 Cities list 
 function renderCities() {
     cities_list.replaceChildren();
     cities.forEach(city => {
         const li = document.createElement("li");
         const title = document.createElement("h3");
-        title.textContent = city.isCurrentLocation ? city.name : `${city.name}, ${city.country}`;
+        title.textContent = city.isCurrentLocation ? "Текущее местоположение" : `${city.name}, ${city.country}`;
         li.append(title);
 
         if (city.isCurrentLocation) {
             const location = document.createElement("p");
-            location.textContent = city.locationLoading ? "Определяем город..." : city.locationName;
+            if (city.locationLoading) { location.textContent = "Определяем город..."; }
+            else if (city.locationError) { location.textContent = city.locationError;}
+            else { location.textContent = [city.name, city.country].filter(Boolean).join(", ") || "Город не определён"; }
             li.append(location);
         }
 
@@ -226,10 +291,10 @@ function renderCities() {
 
         else if (city.weather) {
             const { current, daily } = city.weather;
-            const currentInfo = document.createElement("p");
-            currentInfo.textContent =
+            const current_info = document.createElement("p");
+            current_info.textContent =
                 `Сейчас: ${current.temperature_2m} °C`;
-            li.append(currentInfo);
+            li.append(current_info);
             const forecast = document.createElement("ul");
             daily.time.forEach((date, index) => {
                 const min = daily.temperature_2m_min[index];
@@ -245,7 +310,7 @@ function renderCities() {
     });
 }
 
-// 2.2 City weather
+// 3.2 City weather
 async function loadWeather(city) {
     city.loading = true;
     city.weatherError = null;
@@ -281,3 +346,13 @@ async function loadWeather(city) {
         renderCities();
     }
 }
+
+// 3.3 Refresh button
+const refresh_button = document.getElementById("refreshButton");
+refresh_button.addEventListener("click", () => {
+    const currentCity = cities.find(city => city.isCurrentLocation);
+    cities.filter(city => !city.isCurrentLocation).forEach(city => loadWeather(city));
+    if (currentCity) { getCurrentLocation(); }
+});
+
+if (!restoreCities()) { getCurrentLocation(); }
