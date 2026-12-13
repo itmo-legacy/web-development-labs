@@ -1,4 +1,83 @@
-// 0. Setup
+// 0. Сurrent location
+// 0.1 Get location
+function getCurrentLocation() {
+    if (!navigator.geolocation) {
+        error.textContent = "Браузер не поддерживает геолокацию. Введите город вручную.";
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const city = addCity({
+                name: "Текущее местоположение",
+                country: "",
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                timezone: "auto",
+                isCurrentLocation: true,
+                locationLoading: true,
+                locationName: ""
+            });
+            if (city) { getLocationName(city); }
+        },
+        geoError => {
+            switch (geoError.code) {
+                case 1:
+                    error.textContent = "Доступ к геолокации отклонён. Введите город вручную.";
+                    break;
+                case 2:
+                    error.textContent = "Местоположение недоступно. Введите город вручную.";
+                    break;
+                case 3:
+                    error.textContent = "Время ожидания геолокации истекло. Введите город вручную.";
+                    break;
+                default:
+                    error.textContent = "Не удалось получить местоположение. Введите город вручную.";
+            }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 }
+    );
+}
+getCurrentLocation();
+
+// 0.2 Current location name
+async function getLocationName(city) {
+    const params = new URLSearchParams({
+        lat: city.latitude,
+        lon: city.longitude,
+        format: "jsonv2",
+        addressdetails: "1",
+        "accept-language": "ru",
+        zoom: "10"
+    });
+
+    try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`);
+        if (!response.ok) { throw new Error("Ошибка HTTP: " + response.status); }
+        const data = await response.json();
+        const address = data.address || {};
+        const locality =
+            address.city ||
+            address.town ||
+            address.village ||
+            address.municipality ||
+            address.hamlet;
+
+        city.locationName = [
+            locality,
+            address.country
+        ].filter(Boolean).join(", ") || "Населённый пункт не определён";
+    } catch (err) {
+        city.locationName = "Не удалось определить город";
+        console.error(err);
+    } finally {
+        city.locationLoading = false;
+        renderCities();
+    }
+}
+
+
+
+// 1. Search
 const input = document.getElementById("cityInput");
 const suggestions = document.getElementById("suggestions");
 const error = document.getElementById("error");
@@ -10,9 +89,6 @@ let cities = [];
 let timer;
 let controller;
 
-
-
-// 1. Search
 // 1.1 Input city
 input.addEventListener("input", () => {
     clearTimeout(timer);
@@ -28,7 +104,7 @@ input.addEventListener("input", () => {
     timer = setTimeout(() => searchCities(query), 300);
 });
 
-// 1.2 Chech city
+// 1.2 Find cities
 async function searchCities(query) {
     controller = new AbortController();
     const params = new URLSearchParams({ name: query, count: 5, language: "ru" });
@@ -113,6 +189,7 @@ function addCity(city) {
     error.textContent = "";
 
     loadWeather(newCity);
+    return newCity;
 }
 
 add_button.addEventListener("click", () => addCity(selectedCity));
@@ -126,8 +203,14 @@ function renderCities() {
     cities.forEach(city => {
         const li = document.createElement("li");
         const title = document.createElement("h3");
-        title.textContent = `${city.name}, ${city.country}`;
+        title.textContent = city.isCurrentLocation ? city.name : `${city.name}, ${city.country}`;
         li.append(title);
+
+        if (city.isCurrentLocation) {
+            const location = document.createElement("p");
+            location.textContent = city.locationLoading ? "Определяем город..." : city.locationName;
+            li.append(location);
+        }
 
         if (city.loading) {
             const message = document.createElement("p");
